@@ -104,14 +104,17 @@ class DAO
     // différent à chaque appel, on ne peut plus filtrer sur le hash dans la requête SQL : on
     // récupère l'utilisateur par son pseudo puis on vérifie le mot de passe en clair reçu.
     public function getNiveauConnexion($pseudo, $mdpClair) {
-        $txt_req = "Select niveau, mdp from tracegps_utilisateurs where pseudo = :pseudo";
+        $txt_req = "Select niveau, mdpSha1 from tracegps_utilisateurs where pseudo = :pseudo";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("pseudo", $pseudo, PDO::PARAM_STR);
         $req->execute();
         $uneLigne = $req->fetch(PDO::FETCH_OBJ);
         $req->closeCursor();
         $reponse = 0;
-        if ($uneLigne && password_verify($mdpClair, $uneLigne->mdp)) {
+       
+        
+        if ($uneLigne && password_verify($mdpClair, $uneLigne->mdpSha1)) {
+           
             $reponse = $uneLigne->niveau;
         }
         return $reponse;
@@ -128,6 +131,7 @@ class DAO
         $req->closeCursor();
         return $nbReponses > 0;
     }
+    
 
 
     // fournit un objet Utilisateur à partir de son pseudo $pseudo, ou null s'il n'existe pas
@@ -185,7 +189,7 @@ class DAO
     public function creerUnUtilisateur($unUtilisateur) {
         if ($this->existePseudoUtilisateur($unUtilisateur->getPseudo())) return false;
 
-        $txt_req1 = "insert into tracegps_utilisateurs (pseudo, mdp, adrMail, numTel, niveau, dateCreation)";
+        $txt_req1 = "insert into tracegps_utilisateurs (pseudo, mdpSha1, adrMail, numTel, niveau, dateCreation)";
         $txt_req1 .= " values (:pseudo, :mdp, :adrMail, :numTel, :niveau, :dateCreation)";
         $req1 = $this->cnx->prepare($txt_req1);
         $req1->bindValue("pseudo", $unUtilisateur->getPseudo(), PDO::PARAM_STR);
@@ -207,7 +211,7 @@ class DAO
     // après l'avoir hashé en bcrypt (c'est ici, contrairement à creerUnUtilisateur, que le
     // mot de passe est fourni en clair, donc c'est ici qu'on le hashe)
     public function modifierMdpUtilisateur($pseudo, $nouveauMdp) {
-        $txt_req = "update tracegps_utilisateurs set mdp = :nouveauMdp where pseudo = :pseudo";
+        $txt_req = "update tracegps_utilisateurs set mdpSha1 = :nouveauMdp where pseudo = :pseudo";
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("nouveauMdp", password_hash($nouveauMdp, PASSWORD_BCRYPT), PDO::PARAM_STR);
         $req->bindValue("pseudo", $pseudo, PDO::PARAM_STR);
@@ -274,7 +278,83 @@ class DAO
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 1
     // --------------------------------------------------------------------------------------
+// fournit true si le pseudo $pseudo existe dans la table tracegps_utilisateurs, false sinon
+    public function existeAdrMailUtilisateur($adr) {
+        $txt_req = "Select count(*) from tracegps_utilisateurs where adrMail = :adr";
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("adr", $adr, PDO::PARAM_STR);
+        $req->execute();
+        $nbReponses = $req->fetchColumn(0);
+        $req->closeCursor();
+        return $nbReponses > 0;
+    }
+    public function getLesUtilisateursAutorisant($idUtilisateur){
+        $txt_req = "Select idAutorisant, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
+        $txt_req .= " from tracegps_vue_utilisateurs  JOIN tracegps_autorisations on idAutorisant=id";
+        $txt_req .= " where idAutorise=:idUtil order by pseudo";
 
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idUtil", $idUtilisateur, PDO::PARAM_STR);
+        $req->execute();
+        $lesUtilisateurs = array();
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        while ($uneLigne) {
+            $uneDateDerniereTrace = $uneLigne->dateDerniereTrace ?? "";
+            $lesUtilisateurs[] = new Utilisateur(
+                $uneLigne->idAutorisant, $uneLigne->pseudo, $uneLigne->mdp, $uneLigne->adrMail,
+                $uneLigne->numTel, $uneLigne->niveau, $uneLigne->dateCreation,
+                $uneLigne->nbTraces, $uneDateDerniereTrace
+            );
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        }
+        $req->closeCursor();
+        return $lesUtilisateurs;
+    }
+    public function getLesUtilisateursAutorises($idUtilisateur){
+        $txt_req = "Select idAutorise, pseudo, mdp, adrMail, numTel, niveau, dateCreation, nbTraces, dateDerniereTrace";
+        $txt_req .= " from tracegps_vue_utilisateurs  JOIN tracegps_autorisations on idAutorise=id";
+        $txt_req .= " where idAutorisant=:idUtil order by pseudo";
+
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idUtil", $idUtilisateur, PDO::PARAM_STR);
+        $req->execute();
+        $lesUtilisateurs = array();
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        while ($uneLigne) {
+            $uneDateDerniereTrace = $uneLigne->dateDerniereTrace ?? "";
+            $lesUtilisateurs[] = new Utilisateur(
+                $uneLigne->idAutorise, $uneLigne->pseudo, $uneLigne->mdp, $uneLigne->adrMail,
+                $uneLigne->numTel, $uneLigne->niveau, $uneLigne->dateCreation,
+                $uneLigne->nbTraces, $uneDateDerniereTrace
+            );
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        }
+        $req->closeCursor();
+        return $lesUtilisateurs;
+    }
+    public function autoriseAConsulter($idAutorisant,$idAutorise){
+        $txt_req = "Select count(*) from tracegps_autorisations where idAutorisant = :idAutorisant ";
+        $txt_req .="AND idAutorise = :idAutorise" ;
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_STR);
+        $req->bindValue("idAutorise", $idAutorise, PDO::PARAM_STR);
+        $req->execute();
+        $nbReponses = $req->fetchColumn(0);
+        $req->closeCursor();
+        return $nbReponses > 0;
+    }
+    public function  creerUneAutorisation($idAutorisant, $idAutorise) {
+        if ($this->autoriseAConsulter($idAutorisant,$idAutorise))return false;
+
+        $txt_req1 = "insert into tracegps_autorisations (idAutorisant, idAutorise)";
+        $txt_req1 .= " values (:idAutorisant, :idAutorise)";
+        $req1 = $this->cnx->prepare($txt_req1);
+        $req1->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
+        $req1->bindValue("idAutorise", $idAutorise, PDO::PARAM_STR);
+        $ok = $req1->execute();
+        if ( ! $ok) { return false; }
+        return true;
+    }
 
 
 
