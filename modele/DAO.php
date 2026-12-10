@@ -355,8 +355,63 @@ class DAO
         if ( ! $ok) { return false; }
         return true;
     }
+    public function supprimerUneAutorisation($idAutorisant, $idAutorise) {
+        $autorisation = $this->autoriseAConsulter($idAutorisant, $idAutorise);
+        if (!$autorisation) {
+            return false;
+        }
+        // suppression des autorisations
+        $txt_req1 = "delete from tracegps_autorisations where idAutorisant = :idAutorisant and idAutorise = :idAutorise";
+        $req1 = $this->cnx->prepare($txt_req1);
+        $req1->bindValue("idAutorisant", $idAutorisant, PDO::PARAM_INT);
+        $req1->bindValue("idAutorise", $idAutorise, PDO::PARAM_INT);
+        $req1->execute();
+        return true;
+    }
+    public function getLesPointsDeTrace($idTrace) {
+        $txt_req = "Select idTrace,id, latitude,longitude,altitude,dateHeure,rythmeCardio";
+        $txt_req .= " from tracegps_points where idTrace =:idTrace  order by idTrace";
 
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idTrace", $idTrace, PDO::PARAM_INT);
+        $req->execute();
+        $lesUtilisateurs = array();
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        while ($uneLigne) {
+            $lesPointsDeTrace[] = new PointDeTrace(
+                $uneLigne->idTrace,
+                $uneLigne->id,
+                $uneLigne->latitude,
+                $uneLigne->longitude,
+                $uneLigne->altitude,
+                $uneLigne->dateHeure,
+                $uneLigne->rythmeCardio,
+                0,
+                0,
+                0,
+            );
+            $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        }
+        $req->closeCursor();
+        return $lesPointsDeTrace;
+    }
+    public function creerUnPointDeTrace($unPointDeTrace){
+        $txt_req1 = "insert into tracegps_points (idTrace,id, latitude,longitude,altitude,dateHeure,rythmeCardio)";
+        $txt_req1 .= " values (:idTrace,:id, :latitude,:longitude,:altitude,:dateHeure,:rythmeCardio)";
+        $req1 = $this->cnx->prepare($txt_req1);
+        $req1->bindValue("idTrace", $unPointDeTrace->getIdTrace(), PDO::PARAM_STR);
+        $req1->bindValue("id", $unPointDeTrace->getId(), PDO::PARAM_STR);
+        $req1->bindValue("latitude", $unPointDeTrace->getLatitude(), PDO::PARAM_STR);
+        $req1->bindValue("longitude", $unPointDeTrace->getLongitude(), PDO::PARAM_STR);
+        $req1->bindValue("altitude", $unPointDeTrace->getAltitude(), PDO::PARAM_INT);
+        $req1->bindValue("dateHeure", $unPointDeTrace->getDateHeure(), PDO::PARAM_STR);
+        $req1->bindValue("rythmeCardio", $unPointDeTrace->getRythmeCardio(), PDO::PARAM_STR);
+        $ok = $req1->execute();
+        if ( ! $ok) { return false; }
 
+        
+        return true;
+    }
 
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 2
