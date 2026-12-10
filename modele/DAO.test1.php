@@ -77,16 +77,61 @@ echo "<p>L'utilisateur 3 autorise l'utilisateur 2 : <b>" . $autorise . "</b><br>
 
 // test de la méthode creerUneAutorisation($idAutorisant, $idAutorise)   ----------------------------------------------------------
 // modifié par chauveau yanis le 08/12/2026
-echo "<h3>Test de creerUneAutorisation : </h3>"; 
+/* echo "<h3>Test de creerUneAutorisation : </h3>"; 
 if ($dao->creerUneAutorisation(2, 1)) $ok = "oui"; else $ok = "non"; 
 echo "<p>La création de l'autorisation de l'utilisateur 2 vers l'utilisateur 1 a réussi : <b>" . $ok . 
 "</b><br>"; 
 // la même autorisation ne peut pas être enregistrée 2 fois 
 if ($dao->creerUneAutorisation(2, 1)) $ok = "oui"; else $ok = "non"; 
 echo "<p>La création de l'autorisation de l'utilisateur 2 vers l'utilisateur 1 a réussi : <b>" . $ok . 
-"</b><br>";
+"</b><br>"; */
+// test de la méthode supprimerUneAutorisation ---------------------------------------------------- 
+// modifié par chauveau yanis le 10/12/2026
+echo "<h3>Test de supprimerUneAutorisation : </h3>"; 
+// on crée une autorisation 
+if ($dao->creerUneAutorisation(2, 1)) $ok = "oui"; else $ok = "non"; 
+echo "<p>La création de l'autorisation de l'utilisateur 2 vers l'utilisateur 1 a réussi : <b>" . $ok . "</b><br>"; 
+// puis on la supprime 
+if ($dao->supprimerUneAutorisation(2, 1)) $ok = "oui"; else $ok = "non"; 
+echo "<p>La suppression de l'autorisation de l'utilisateur 2 vers l'utilisateur 1 a réussi : <b>" . $ok . "</b><br>";
 
-
+// test de la méthode getLesPointsDeTrace --------------------------------------------------------- 
+// modifié par yanis le 10/12/2026 
+echo "<h3>Test de getLesPointsDeTrace : </h3>"; 
+$lesPoints = $dao->getLesPointsDeTrace(1); 
+$nbPoints = sizeof($lesPoints); 
+echo "<p>Nombre de points de la trace 1 : " . $nbPoints . "</p>"; 
+// affichage des points 
+foreach ($lesPoints as $unPoint) 
+{   echo ($unPoint->toString()); 
+    echo ('<br>'); 
+}
+// test de la méthode creerUnPointDeTrace --------------------------------------------------------- 
+// modifié par yanis le 10/12/2026  
+echo "<h3>Test de creerUnPointDeTrace : </h3>"; 
+// on affiche d'abord le nombre de points (5) de la trace 1 
+$lesPoints = $dao->getLesPointsDeTrace(1); 
+$nbPoints = sizeof($lesPoints); 
+echo "<p>Nombre de points de la trace 1 : " . $nbPoints . "</p>"; 
+// on crée un sixième point et on l'ajoute à la trace 1 
+$unIdTrace = 1; 
+$unID = 6; 
+$uneLatitude = 48.20; 
+$uneLongitude = -1.55; 
+$uneAltitude = 50; 
+$uneDateHeure = date('Y-m-d H:i:s', time()); 
+$unRythmeCardio = 80; 
+$unTempsCumule = 0; 
+$uneDistanceCumulee = 0; 
+$uneVitesse = 15; 
+$unPoint = new PointDeTrace($unIdTrace, $unID, $uneLatitude, $uneLongitude, $uneAltitude, $uneDateHeure, 
+$unRythmeCardio, $unTempsCumule, $uneDistanceCumulee, $uneVitesse); 
+$ok = $dao->creerUnPointDeTrace($unPoint); 
+// on affiche à nouveau le nombre de points (6) de la trace 1 
+$lesPoints = $dao->getLesPointsDeTrace(1); 
+$nbPoints = sizeof($lesPoints); 
+echo "<p>Nombre de points de la trace 1 : " . $nbPoints . "</p>"; 
+echo ('<br>'); 
 
 // ferme la connexion à MySQL :
 unset($dao);
