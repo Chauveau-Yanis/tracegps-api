@@ -103,7 +103,8 @@ public function toString() {
 
 private static function getDistanceBetween ($latitude1, $longitude1, $latitude2, $longitude2) { 
 
-   if (abs($latitude1 - $latitude2) < 0.000001 && abs($longitude1 - $longitude2) < 0.000001) { 
+   if ($latitude1 == $latitude2 && $longitude1 == $longitude2) { 
+      
 
       return 0; 
 
@@ -162,7 +163,7 @@ public static function getDistance (Point $point1, Point $point2) {
     $latP2=$point2->getLatitude();
     $lonP1=$point1->getLongitude();
     $lonP2=$point2->getLongitude();
-    return Point::getDistanceBetween( $latP1,$latP2,$lonP1,$lonP2);
+    return Point::getDistanceBetween( $latP1,$lonP1,$latP2,$lonP2);
 
 
 }
