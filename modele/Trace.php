@@ -120,8 +120,8 @@ public function toString() {
 
    if ($this->getTerminee()) { 
 
-      $msg .= "Terminée : Oui <br>";  
-
+      $msg .= "Terminé
+e : Oui <br>";  
    } 
 
    else { 
@@ -247,10 +247,18 @@ public function getDureeEnSecondes()
  }
  public function getDistanceTotale()
 {
+    $distanceTotal=0;
     $lesPointsDeTrace = $this->getLesPointsDeTrace();
     if ($this->getNombrePoints() > 0)
     {
-        $distanceTotal = ($lesPointsDeTrace[$this->getNombrePoints()-1])->getDistanceCumulee();
+        for ($i=1;$i<$this->getNombrePoints();$i++){
+        $premierPoint=$lesPointsDeTrace[$i-1];
+        $deuxiemePoint= $lesPointsDeTrace[$i];
+        $distanceTotal+=PointDeTrace::getDistance($premierPoint,$deuxiemePoint);
+        
+       }
+        
+        
         return $distanceTotal;
     }
     return 0;
@@ -274,7 +282,7 @@ public function getDenivelePositif()
 public function getDeniveleNegatif()
 {
     $lesPointsDeTrace = $this->getLesPointsDeTrace();
-    $altiMaxcumulAlti = 0;
+   $cumulAlti = 0;
 
     for ($i = 1; $i < $this->getNombrePoints(); $i++)
     {
