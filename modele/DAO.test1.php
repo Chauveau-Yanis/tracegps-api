@@ -106,7 +106,7 @@ foreach ($lesPoints as $unPoint)
 {   echo ($unPoint->toString()); 
     echo ('<br>'); 
 }
-// test de la méthode creerUnPointDeTrace --------------------------------------------------------- 
+/* // test de la méthode creerUnPointDeTrace --------------------------------------------------------- 
 // modifié par yanis le 10/12/2026  
 echo "<h3>Test de creerUnPointDeTrace : </h3>"; 
 // on affiche d'abord le nombre de points (5) de la trace 1 
@@ -131,8 +131,25 @@ $ok = $dao->creerUnPointDeTrace($unPoint);
 $lesPoints = $dao->getLesPointsDeTrace(1); 
 $nbPoints = sizeof($lesPoints); 
 echo "<p>Nombre de points de la trace 1 : " . $nbPoints . "</p>"; 
-echo ('<br>'); 
+echo ('<br>'); */ 
 
+// test de la méthode getUneTrace ----------------------------------------------------------------- 
+// modifié par yc le 11/12/2026 
+echo "<h3>Test de getUneTrace : </h3>"; 
+$uneTrace = $dao->getUneTrace(2); 
+if ($uneTrace) { 
+    echo "<p>La trace 2 existe : <br>" . $uneTrace->toString() . "</p>"; 
+} 
+else { 
+    echo "<p>La trace 2 n'existe pas !</p>"; 
+} 
+$uneTrace = $dao->getUneTrace(100); 
+if ($uneTrace) { 
+    echo "<p>La trace 100 existe : <br>" . $uneTrace->toString() . "</p>"; 
+} 
+else { 
+    echo "<p>La trace 100 n'existe pas !</p>"; 
+} 
 // ferme la connexion à MySQL :
 unset($dao);
 ?>
