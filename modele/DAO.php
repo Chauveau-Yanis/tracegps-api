@@ -375,7 +375,7 @@ class DAO
         $req = $this->cnx->prepare($txt_req);
         $req->bindValue("idTrace", $idTrace, PDO::PARAM_INT);
         $req->execute();
-        $lesUtilisateurs = array();
+        $lesPointsDeTrace = array();
         $uneLigne = $req->fetch(PDO::FETCH_OBJ);
         while ($uneLigne) {
             $lesPointsDeTrace[] = new PointDeTrace(
