@@ -412,6 +412,31 @@ class DAO
         
         return true;
     }
+    public function getUneTrace($idTrace) {
+        $txt_req = "Select id,dateDebut,dateFin,terminee,idUtilisateur";
+        $txt_req .= " from tracegps_traces ";
+        $txt_req .="where id=:idTrace;";
+        $req = $this->cnx->prepare($txt_req);
+        $req->bindValue("idTrace", $idTrace, PDO::PARAM_STR);
+        $req->execute();
+        $uneLigne = $req->fetch(PDO::FETCH_OBJ);
+        $req->closeCursor();
+
+        if ( ! $uneLigne) {
+            return null;
+        }
+        $laTrace = new Trace(
+                $uneLigne->id,
+                $uneLigne->dateDebut,
+                $uneLigne->dateFin,
+                $uneLigne->terminee,
+                $uneLigne->idUtilisateur
+            );
+        $laTrace->setLesPointsDeTrace($this->getLesPointsDeTrace($idTrace));
+        return $laTrace;
+            
+        
+    }
 
     // --------------------------------------------------------------------------------------
     // début de la zone attribuée au développeur 2
